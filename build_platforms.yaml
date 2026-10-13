@@ -6,6 +6,7 @@ include:
     openvox_release: 8
     # renovate: depName=openvox datasource=rubygems
     openvox_version: '8.30.0'
+    # renovate: depName=openfact datasource=rubygems
     openfact_version: '5.7.2'
   - label: ARM64-openvox8
     platform: arm64
@@ -13,6 +14,7 @@ include:
     openvox_release: 8
     # renovate: depName=openvox datasource=rubygems
     openvox_version: '8.30.0'
+    # renovate: depName=openfact datasource=rubygems
     openfact_version: '5.7.2'
   - label: x86_64-openvox9
     platform: amd64
@@ -20,6 +22,7 @@ include:
     openvox_release: 9
     # renovate: depName=openvox datasource=rubygems
     openvox_version: '9.0.0'
+    # renovate: depName=openfact datasource=rubygems
     openfact_version: '6.2.1'
   - label: ARM64-openvox9
     platform: arm64
@@ -27,4 +30,5 @@ include:
     openvox_release: 9
     # renovate: depName=openvox datasource=rubygems
     openvox_version: '9.0.0'
+    # renovate: depName=openfact datasource=rubygems
     openfact_version: '6.2.1'
