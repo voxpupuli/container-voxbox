@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v10.1.3](https://github.com/voxpupuli/container-voxbox/tree/v10.1.3) (2026-12-01)
+
+[Full Changelog](https://github.com/voxpupuli/container-voxbox/compare/v10.1.2...v10.1.3)
+
+**Merged pull requests:**
+
+- chore\(deps\): update dependency webmock to v4 [\#389](https://github.com/voxpupuli/container-voxbox/pull/389) ([renovate[bot]](https://github.com/apps/renovate))
+- chore\(deps\): update dependency voxpupuli-acceptance to v4.4.1 [\#388](https://github.com/voxpupuli/container-voxbox/pull/388) ([renovate[bot]](https://github.com/apps/renovate))
+- chore\(deps\): update dependency bundler to v4.1.1 [\#387](https://github.com/voxpupuli/container-voxbox/pull/387) ([renovate[bot]](https://github.com/apps/renovate))
+
 ## [v10.1.2](https://github.com/voxpupuli/container-voxbox/tree/v10.1.2) (2026-11-23)
 
 [Full Changelog](https://github.com/voxpupuli/container-voxbox/compare/v10.1.1...v10.1.2)
