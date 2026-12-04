@@ -25,10 +25,6 @@ gem 'voxpupuli-release',     ENV['RUBYGEM_VOXPUPULI_RELEASE']
 gem 'voxpupuli-test',        ENV['RUBYGEM_VOXPUPULI_TEST']
 gem 'webmock',               ENV['RUBYGEM_WEBMOCK']
 
-# jgrep 1.5.4 (used by facterdb) calls JSON.create_id=, which JSON 3 removed.
-# Keep JSON 2 until jgrep supports the JSON 3 API.
-gem 'json', '< 3'
-
 # CVE fixes
 
 # Older fixes where update in the 3.2 minor releases:
@@ -59,4 +55,7 @@ gem 'overcommit', '~> 0.68'
 
 # jgrep 1.5.4 uses JSON.create_id=, removed in JSON 3.
 # jgrep 1.6.0 needs ruby 3.3+
-gem 'json', '< 3'
+
+if ENV['RUBYGEM_OPENVOX'].start_with?('8')
+  gem 'json', '< 3'
+end

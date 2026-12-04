@@ -69,7 +69,7 @@ jobs:
 
       - name: Scan image with Anchore Grype
         id: scan
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.3
         with:
           image: 'ci/voxbox:${{ matrix.openvox_version }}'
           fail-build: false
@@ -78,7 +78,7 @@ jobs:
         run: jq . "${{ steps.scan.outputs.sarif }}"
 
       - name: Upload SARIF report
-        uses: github/codeql-action/upload-sarif@1c5b675653bb5c22dbe9b12b556ec555138e09fd # v4.38.1
+        uses: github/codeql-action/upload-sarif@1c5b675653bb5c22dbe9b12b556ec555138e09fd # v4.39.5
         with:
           sarif_file: ${{ steps.scan.outputs.sarif }}
           category: 'grype-${{ matrix.label }}'
