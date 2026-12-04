@@ -62,6 +62,7 @@ jobs:
           push: false
           platforms: linux/${{ matrix.platform }}
           build-args: |
+            BASE_IMAGE=${{ matrix.base_image }}
             RUBYGEM_OPENVOX=${{ matrix.openvox_version }}
             RUBYGEM_OPENFACT=${{ matrix.openfact_version }}
 
