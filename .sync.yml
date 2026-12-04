@@ -11,6 +11,10 @@
     - matchPackageNames:
         - rspec_junit_formatter
       allowedVersions: '< 0.7.0'
+    # jgrep 1.5.4 is incompatible with JSON 3.
+    - matchPackageNames:
+        - json
+      allowedVersions: '< 3'
 .github/workflows/ci.yml:
   build_job_name: 'Build ${{ matrix.platform }} CI container'
   test_repository: voxpupuli/puppet-example
