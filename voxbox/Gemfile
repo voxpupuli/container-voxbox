@@ -50,3 +50,9 @@ gem 'erb',      '>= 6.0.4'
 # new dependencies needed for rspec
 gem 'guard-rake', '~> 1.0'
 gem 'overcommit', '~> 0.68'
+
+# compatibility fixes
+
+# jgrep 1.5.4 uses JSON.create_id=, removed in JSON 3.
+# jgrep 1.6.0 needs ruby 3.3+
+gem 'json', '< 3'

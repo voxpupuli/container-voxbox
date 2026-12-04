@@ -71,6 +71,12 @@
       "allowedVersions": "< 0.7.0"
     },
     {
+      "matchPackageNames": [
+        "json"
+      ],
+      "allowedVersions": "< 3"
+    },
+    {
       // Do not require dashboard approval before creating updates.
       "dependencyDashboardApproval": false,
       "matchPackageNames": [
