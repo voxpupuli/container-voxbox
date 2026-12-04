@@ -39,7 +39,7 @@ jobs:
         run: echo "build-matrix=$(yq -o=json build_platforms.yaml | jq -c)" >> "$GITHUB_OUTPUT"
 
   build-container:
-    name: Build ${{ matrix.platform }} CI container
+    name: Build OpenVox ${{ matrix.openvox_version }} CI container (${{ matrix.platform }})
     runs-on: ${{ matrix.runner }}
     needs:
       - setup-matrix
@@ -61,6 +61,10 @@ jobs:
           tags: 'ci/voxbox:${{ matrix.openvox_version }}'
           push: false
           platforms: linux/${{ matrix.platform }}
+          build-args: |
+            BASE_IMAGE=${{ matrix.base_image }}
+            RUBYGEM_OPENVOX=${{ matrix.openvox_version }}
+            RUBYGEM_OPENFACT=${{ matrix.openfact_version }}
 
       - name: Checkout test repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

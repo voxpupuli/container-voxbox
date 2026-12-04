@@ -55,4 +55,7 @@ gem 'overcommit', '~> 0.68'
 
 # jgrep 1.5.4 uses JSON.create_id=, removed in JSON 3.
 # jgrep 1.6.0 needs ruby 3.3+
-gem 'json', '< 3'
+
+if Gem::Version.new(RUBY_VERSION) < Gem::Version.new('3.3')
+  gem 'json', '< 3'
+end
