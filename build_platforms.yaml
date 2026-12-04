@@ -5,30 +5,30 @@ include:
     runner: ubuntu-24.04
     openvox_release: 8
     # renovate: depName=openvox datasource=rubygems
-    openvox_version: '8.30.0'
+    openvox_version: '8.34.0'
     # renovate: depName=openfact datasource=rubygems
-    openfact_version: '5.7.2'
+    openfact_version: '5.7.4'
   - label: ARM64-openvox8
     platform: arm64
     runner: ubuntu-24.04-arm
     openvox_release: 8
     # renovate: depName=openvox datasource=rubygems
-    openvox_version: '8.30.0'
+    openvox_version: '8.34.0'
     # renovate: depName=openfact datasource=rubygems
-    openfact_version: '5.7.2'
+    openfact_version: '5.7.4'
   - label: x86_64-openvox9
     platform: amd64
     runner: ubuntu-24.04
     openvox_release: 9
     # renovate: depName=openvox datasource=rubygems
-    openvox_version: '9.0.0'
+    openvox_version: '9.5.0'
     # renovate: depName=openfact datasource=rubygems
-    openfact_version: '6.2.1'
+    openfact_version: '6.2.3'
   - label: ARM64-openvox9
     platform: arm64
     runner: ubuntu-24.04-arm
     openvox_release: 9
     # renovate: depName=openvox datasource=rubygems
-    openvox_version: '9.0.0'
+    openvox_version: '9.5.0'
     # renovate: depName=openfact datasource=rubygems
-    openfact_version: '6.2.1'
+    openfact_version: '6.2.3'
