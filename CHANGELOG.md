@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v10.1.4](https://github.com/voxpupuli/container-voxbox/tree/v10.1.4) (2026-12-04)
+
+[Full Changelog](https://github.com/voxpupuli/container-voxbox/compare/v10.1.3...v10.1.4)
+
+**Merged pull requests:**
+
+- fix: pin json \< 3 for compatibility with jgrep [\#394](https://github.com/voxpupuli/container-voxbox/pull/394) ([rwaffen](https://github.com/rwaffen))
+- chore\(deps\): update dependency webmock to v4.2.0 [\#393](https://github.com/voxpupuli/container-voxbox/pull/393) ([renovate[bot]](https://github.com/apps/renovate))
+- chore\(deps\): update dependency puppet-ghostbuster to v2.3.0 [\#392](https://github.com/voxpupuli/container-voxbox/pull/392) ([renovate[bot]](https://github.com/apps/renovate))
+- chore\(deps\): update dependency webmock to v4.1.0 [\#391](https://github.com/voxpupuli/container-voxbox/pull/391) ([renovate[bot]](https://github.com/apps/renovate))
+
 ## [v10.1.3](https://github.com/voxpupuli/container-voxbox/tree/v10.1.3) (2026-12-01)
 
 [Full Changelog](https://github.com/voxpupuli/container-voxbox/compare/v10.1.2...v10.1.3)
