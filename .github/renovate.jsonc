@@ -42,6 +42,17 @@
       "matchStrings": [
         "#\\s*renovate:\\s*depName=(?<depName>[a-zA-Z0-9_-]+)\\s+datasource=rubygems\\s*\\n\\s*(?<key>openvox_version):\\s*'(?<currentValue>[^']+)'"
       ]
+    },
+    {
+      "customType": "regex",
+      "datasourceTemplate": "npm",
+      "versioningTemplate": "semver",
+      "managerFilePatterns": [
+        "/Containerfile/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*depName=(?<depName>[a-zA-Z0-9_.-]+)\\s+datasource=npm(?:\\s+versioning=\\w+)?\\s*\\n\\s*ARG\\s+[A-Z0-9_]+=(?<currentValue>[^\\s\\n]+)"
+      ]
     }
   ],
   // Use Renovate's normal defaults, but open PRs immediately instead of waiting.
