@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v10.1.5](https://github.com/voxpupuli/container-voxbox/tree/v10.1.5) (2026-12-10)
+
+[Full Changelog](https://github.com/voxpupuli/container-voxbox/compare/v10.1.4...v10.1.5)
+
+**Merged pull requests:**
+
+- chore\(deps\): update dependency webmock to v5 [\#404](https://github.com/voxpupuli/container-voxbox/pull/404) ([renovate[bot]](https://github.com/apps/renovate))
+- chore\(deps\): update dependency puppet-ghostbuster to v2.4.0 [\#403](https://github.com/voxpupuli/container-voxbox/pull/403) ([renovate[bot]](https://github.com/apps/renovate))
+- chore\(deps\): update dependency bundler to v4.1.2 [\#401](https://github.com/voxpupuli/container-voxbox/pull/401) ([renovate[bot]](https://github.com/apps/renovate))
+- chore\(deps\): update dependency toml-rb to v6.1.0 [\#400](https://github.com/voxpupuli/container-voxbox/pull/400) ([renovate[bot]](https://github.com/apps/renovate))
+- chore\(deps\): update dependency webmock to v4.4.0 [\#399](https://github.com/voxpupuli/container-voxbox/pull/399) ([renovate[bot]](https://github.com/apps/renovate))
+
 ## [v10.1.4](https://github.com/voxpupuli/container-voxbox/tree/v10.1.4) (2026-12-04)
 
 [Full Changelog](https://github.com/voxpupuli/container-voxbox/compare/v10.1.3...v10.1.4)
