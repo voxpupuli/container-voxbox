@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [v10.2.0](https://github.com/voxpupuli/container-voxbox/tree/v10.2.0) (2026-12-11)
+
+[Full Changelog](https://github.com/voxpupuli/container-voxbox/compare/v10.1.5...v10.2.0)
+
+**Implemented enhancements:**
+
+- feat\(ci\): build openvox9 and make it the default for latest and main tags [\#366](https://github.com/voxpupuli/container-voxbox/pull/366) ([rwaffen](https://github.com/rwaffen))
+
 ## [v10.1.5](https://github.com/voxpupuli/container-voxbox/tree/v10.1.5) (2026-12-10)
 
 [Full Changelog](https://github.com/voxpupuli/container-voxbox/compare/v10.1.4...v10.1.5)
