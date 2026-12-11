@@ -1,14 +1,41 @@
 ---
 include:
-  - label: x86_64
+  - label: x86_64-openvox8
     platform: amd64
     runner: ubuntu-24.04
     openvox_release: 8
     # renovate: depName=openvox datasource=rubygems
     openvox_version: '8.34.0'
-  - label: ARM64
+    # renovate: depName=openfact datasource=rubygems
+    openfact_version: '5.7.4'
+    base_image: docker.io/ruby:3.2-alpine
+
+  - label: ARM64-openvox8
     platform: arm64
     runner: ubuntu-24.04-arm
     openvox_release: 8
     # renovate: depName=openvox datasource=rubygems
     openvox_version: '8.34.0'
+    # renovate: depName=openfact datasource=rubygems
+    openfact_version: '5.7.4'
+    base_image: docker.io/ruby:3.2-alpine
+
+  - label: x86_64-openvox9
+    platform: amd64
+    runner: ubuntu-24.04
+    openvox_release: 9
+    # renovate: depName=openvox datasource=rubygems
+    openvox_version: '9.5.0'
+    # renovate: depName=openfact datasource=rubygems
+    openfact_version: '6.2.3'
+    base_image: docker.io/ruby:4.0-alpine
+
+  - label: ARM64-openvox9
+    platform: arm64
+    runner: ubuntu-24.04-arm
+    openvox_release: 9
+    # renovate: depName=openvox datasource=rubygems
+    openvox_version: '9.5.0'
+    # renovate: depName=openfact datasource=rubygems
+    openfact_version: '6.2.3'
+    base_image: docker.io/ruby:4.0-alpine

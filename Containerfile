@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=docker.io/ruby:3.2-alpine
+ARG BASE_IMAGE=docker.io/ruby:4.0-alpine
 
 FROM $BASE_IMAGE AS builder
 
@@ -36,9 +36,9 @@ ENV RUBYGEM_LIBRARIAN_PUPPET=${RUBYGEM_LIBRARIAN_PUPPET:-7.0.0}
 # renovate: depName=modulesync datasource=rubygems
 ENV RUBYGEM_MODULESYNC=${RUBYGEM_MODULESYNC:-4.6.1}
 # renovate: depName=openfact datasource=rubygems
-ENV RUBYGEM_OPENFACT=${RUBYGEM_OPENFACT:-5.7.4}
+ENV RUBYGEM_OPENFACT=${RUBYGEM_OPENFACT:-6.2.3}
 # renovate: depName=openvox datasource=rubygems
-ENV RUBYGEM_OPENVOX=${RUBYGEM_OPENVOX:-8.34.0}
+ENV RUBYGEM_OPENVOX=${RUBYGEM_OPENVOX:-9.5.0}
 # renovate: depName=openvox-strings datasource=rubygems
 ENV RUBYGEM_OPENVOX_STRINGS=${RUBYGEM_OPENVOX_STRINGS:-7.2.0}
 # renovate: depName=puppet-ghostbuster datasource=rubygems
@@ -78,7 +78,7 @@ COPY voxbox/Gemfile /opt/voxbox/Gemfile
 
 RUN apk update \
     && apk upgrade \
-    && apk add --no-cache --update alpine-sdk yaml-dev libffi-dev \
+    && apk add --no-cache --update alpine-sdk yaml-dev libffi-dev openssl-dev \
     && rm -rf /usr/local/lib/ruby/gems/*/gems/bundler-* \
     && rm -rf /usr/local/lib/ruby/gems/*/specifications/default/bundler-*.gemspec \
     && gem install bundler -v ${RUBYGEM_BUNDLER} \
@@ -92,7 +92,7 @@ RUN apk update \
 FROM docker.io/library/golang:alpine AS jig
 
 # renovate: datasource=github-tags depName=voxpupuli/jig
-ARG JIG_VERSION=2.5.0
+ARG JIG_VERSION=2.5.1
 
 RUN apk add --no-cache ca-certificates
 

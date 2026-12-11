@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       build-matrix: ${{ steps.build-matrix.outputs.build-matrix }}
-      openvox-release: ${{ steps.openvox-release.outputs.value }}
+      tag-matrix: ${{ steps.tag-matrix.outputs.tag-matrix }}
       openvox-version: ${{ steps.openvox-version.outputs.value }}
       voxbox-version: ${{ steps.voxbox-version.outputs.value }}
     steps:
@@ -36,27 +36,59 @@ jobs:
       - name: Install yq
         uses: dcarbone/install-yq-action@4075b4dca348d74bd83f2bf82d30f25d7c54539b # v1.3.1
 
+      # Converts the build_platforms.yaml file into a JSON build matrix for GitHub Actions
       - name: Generate build matrix
         id: build-matrix
         run: |
           matrix_json=$(yq -o=json build_platforms.yaml | jq -c)
           echo "build-matrix=$matrix_json" >> "$GITHUB_OUTPUT"
 
-      - name: Read OpenVox release
-        id: openvox-release
+      # Generate tag matrix based on unique OpenVox versions
+      # reduces the build matrix to unique OpenVox versions
+      # {
+      #   "include": [
+      #     {
+      #       "openvox_release": 8,
+      #       "openvox_version": "8.30.0"
+      #     },
+      #     {
+      #       "openvox_release": 9,
+      #       "openvox_version": "9.0.0"
+      #     }
+      #   ]
+      # }
+      - name: Generate tag matrix
+        id: tag-matrix
         run: |
-          echo "value=$(yq '.include[0].openvox_release' build_platforms.yaml)" >> "$GITHUB_OUTPUT"
+          matrix_json=$(yq -o=json build_platforms.yaml | jq -c '{include: [.include[] | {openvox_release, openvox_version}] | unique_by(.openvox_version)}')
+          echo "tag-matrix=$matrix_json" >> "$GITHUB_OUTPUT"
 
-      - name: Read OpenVox version
+      # Set openvox gem version to the specified 9.x.x version
+      # make sure there is exactly one OpenVox 9 version specified
+      # this is used to compare against the OpenVox version in the tag matrix
+      - name: Select stable OpenVox version
         id: openvox-version
         run: |
-          echo "value=$(yq '.include[0].openvox_version' build_platforms.yaml)" >> "$GITHUB_OUTPUT"
+          value=$(yq -o=json build_platforms.yaml | jq -er '[.include[] | select(.openvox_release == 9) | .openvox_version] | unique | if length == 1 then .[0] else error("Configure exactly one OpenVox 9 version in build_platforms.yaml") end')
+          echo "value=$value" >> "$GITHUB_OUTPUT"
 
+      # Get VoxBox Version from the Git reference (tag or commit SHA)
       - name: Determine VoxBox version
         id: voxbox-version
         run: |
-          if [[ "${{ github.ref_type }}" == "tag" ]]; then [[ "$GITHUB_REF_NAME" =~ ^v[1-9][0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Release tag must match vX.Y.Z with a major version of at least 10" >&2; exit 1; }; value="${GITHUB_REF_NAME#v}"; else value="main-${GITHUB_SHA::7}"; fi; echo "value=$value" >> "$GITHUB_OUTPUT"
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[1-9][0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Release tag must match vX.Y.Z with a major version of at least 10" >&2; exit 1; }
+            value="${GITHUB_REF_NAME#v}"
+          else
+            value="main-${GITHUB_SHA::7}"
+          fi
+          echo "value=$value" >> "$GITHUB_OUTPUT"
 
+  # build the image 4 times, like in the build_platforms.yaml file
+  # 8-arm
+  # 8-amd64
+  # 9-arm
+  # 9-amd64
   build-and-push-container:
     name: Build VoxBox ${{ matrix.openvox_version }} (${{ matrix.platform }})
     runs-on: ${{ matrix.runner }}
@@ -77,11 +109,15 @@ jobs:
         uses: voxpupuli/gha-build-and-publish-a-container@f1680271a3fd34267c1401c760a15f45a9cf34ca # v2.0.0
         with:
           registry_password: ${{ secrets.GITHUB_TOKEN }}
+          build_args: |
+            BASE_IMAGE=${{ matrix.base_image }}
+            RUBYGEM_OPENVOX=${{ matrix.openvox_version }}
+            RUBYGEM_OPENFACT=${{ matrix.openfact_version }}
           build_arch: linux/${{ matrix.platform }}
           build_context: .
           buildfile: Containerfile
           tags: |
-            ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-${{ matrix.platform }}
+            ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-openvox${{ matrix.openvox_version }}-${{ matrix.platform }}
 
   create-multiarch-manifests:
     name: Create multi-architecture manifests
@@ -89,6 +125,9 @@ jobs:
     needs:
       - setup-matrix
       - build-and-push-container
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup-matrix.outputs.tag-matrix) }}
     permissions:
       contents: read
       packages: write
@@ -107,34 +146,66 @@ jobs:
           username: voxpupulibot
           password: ${{ secrets.DOCKERHUB_BOT_ADMIN_TOKEN }}
 
-      - name: Create main multi-architecture manifests
+      # only ever runs on the 'main' branch, see 'on: push' with 'branches: [main]'
+      - name: Create manifests for the 'main' tag per OpenVox version
         if: github.ref_type == 'branch'
         run: |
-          docker buildx imagetools create -t ghcr.io/${{ github.repository_owner }}/voxbox:main -t ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }} -t docker.io/${{ github.repository_owner }}/voxbox:main -t docker.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }} ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-arm64 ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-amd64
+          docker buildx imagetools create \
+            -t ghcr.io/${{ github.repository_owner }}/voxbox:main-openvox${{ matrix.openvox_release }} \
+            -t ghcr.io/${{ github.repository_owner }}/voxbox:main-openvox${{ matrix.openvox_version }} \
+            -t docker.io/${{ github.repository_owner }}/voxbox:main-openvox${{ matrix.openvox_release }} \
+            -t docker.io/${{ github.repository_owner }}/voxbox:main-openvox${{ matrix.openvox_version }} \
+            ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-openvox${{ matrix.openvox_version }}-arm64 \
+            ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-openvox${{ matrix.openvox_version }}-amd64
 
-      - name: Create release multi-architecture manifests
-        if: github.ref_type == 'tag'
+      # Create the 'main' short tag for the current OpenVox version
+      # if the current branch is 'main' and the global OpenVox version from the "setup-matrix" matches the one set up in the local matrix
+      # this ensures that the 'main' tag always points to the latest build of the current OpenVox version
+      # which is version 9 at the time of writing
+      - name: Create 'main' short tag
+        # only create the 'main' short tag if on the 'main' branch and the OpenVox version matches the matrix
+        if: github.ref_type == 'branch' && matrix.openvox_version == needs.setup-matrix.outputs.openvox-version
         run: |
-          docker buildx imagetools create -t ghcr.io/${{ github.repository_owner }}/voxbox:${{ needs.setup-matrix.outputs.voxbox-version }}-openvox${{ needs.setup-matrix.outputs.openvox-version }} -t ghcr.io/${{ github.repository_owner }}/voxbox:${{ needs.setup-matrix.outputs.voxbox-version }}-openvox${{ needs.setup-matrix.outputs.openvox-release }} -t docker.io/${{ github.repository_owner }}/voxbox:${{ needs.setup-matrix.outputs.voxbox-version }}-openvox${{ needs.setup-matrix.outputs.openvox-version }} -t docker.io/${{ github.repository_owner }}/voxbox:${{ needs.setup-matrix.outputs.voxbox-version }}-openvox${{ needs.setup-matrix.outputs.openvox-release }} ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-arm64 ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-amd64
+          docker buildx imagetools create \
+            -t ghcr.io/${{ github.repository_owner }}/voxbox:main \
+            -t ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }} \
+            -t docker.io/${{ github.repository_owner }}/voxbox:main \
+            -t docker.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }} \
+            ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-openvox${{ matrix.openvox_version }}-arm64 \
+            ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-openvox${{ matrix.openvox_version }}-amd64
+
+      # Create the release tags for the current OpenVox version
+      - name: Create release multi-architecture manifest
+        if: github.ref_type == 'tag'
+        # creates the tags like
+        # ghcr.io/${{ github.repository_owner }}/voxbox:10.1.0-openvox9.0.0
+        # ghcr.io/${{ github.repository_owner }}/voxbox:10.1.0-openvox9
+        run: |
+          docker buildx imagetools create \
+            -t ghcr.io/${{ github.repository_owner }}/voxbox:${{ needs.setup-matrix.outputs.voxbox-version }}-openvox${{ matrix.openvox_version }} \
+            -t ghcr.io/${{ github.repository_owner }}/voxbox:${{ needs.setup-matrix.outputs.voxbox-version }}-openvox${{ matrix.openvox_release }} \
+            -t docker.io/${{ github.repository_owner }}/voxbox:${{ needs.setup-matrix.outputs.voxbox-version }}-openvox${{ matrix.openvox_version }} \
+            -t docker.io/${{ github.repository_owner }}/voxbox:${{ needs.setup-matrix.outputs.voxbox-version }}-openvox${{ matrix.openvox_release }} \
+            ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-openvox${{ matrix.openvox_version }}-arm64 \
+            ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-openvox${{ matrix.openvox_version }}-amd64
 
       - name: Update latest for the newest release
-        if: github.ref_type == 'tag'
+        # Update the 'latest' tag for the newest release if this is the latest version available
+        if: github.ref_type == 'tag' && matrix.openvox_version == needs.setup-matrix.outputs.openvox-version
         run: |
-          latest_version=$(git ls-remote --tags --refs "https://github.com/${GITHUB_REPOSITORY}.git" | sed -n 's#.*refs/tags/v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$#\1#p' | sort -V | tail -n 1); if [[ "${{ needs.setup-matrix.outputs.voxbox-version }}" == "$latest_version" ]]; then docker buildx imagetools create -t ghcr.io/${{ github.repository_owner }}/voxbox:latest -t docker.io/${{ github.repository_owner }}/voxbox:latest ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-arm64 ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-amd64; else echo "Keeping latest at newer release $latest_version"; fi
-
-  publish-info:
-    name: Publish diagnostics
-    runs-on: ubuntu-latest
-    needs:
-      - setup-matrix
-      - build-and-push-container
-    container: ghcr.io/voxpupuli/voxbox:sha-${{ github.sha }}-amd64
-    steps:
-      - name: Show image information
-        run: |
-          bundle check
-          bundle env
-          bundle outdated || true
+          latest_version=$(git ls-remote --tags --refs "https://github.com/${GITHUB_REPOSITORY}.git" \
+            | sed -n 's#.*refs/tags/v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$#\1#p' \
+            | sort -V \
+            | tail -n 1)
+          if [[ "${{ needs.setup-matrix.outputs.voxbox-version }}" == "$latest_version" ]]; then
+            docker buildx imagetools create \
+            -t ghcr.io/${{ github.repository_owner }}/voxbox:latest \
+              -t docker.io/${{ github.repository_owner }}/voxbox:latest \
+              ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-openvox${{ matrix.openvox_version }}-arm64 \
+              ghcr.io/${{ github.repository_owner }}/voxbox:sha-${{ github.sha }}-openvox${{ matrix.openvox_version }}-amd64
+          else
+            echo "Keeping latest at newer release $latest_version"
+          fi
 
   update-dockerhub-description:
     name: Update Docker Hub description
