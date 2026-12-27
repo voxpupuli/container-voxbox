@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=docker.io/ruby:4.0-alpine
+ARG BASE_IMAGE=docker.io/ruby:4.1-alpine
 
 FROM $BASE_IMAGE AS builder
 
